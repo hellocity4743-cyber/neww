@@ -1,0 +1,306 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Lotusun Uyanışı</title>
+
+  <style>
+    * { box-sizing: border-box; }
+
+    body {
+      margin: 0;
+      min-height: 100svh;
+      display: grid;
+      place-items: center;
+      overflow: hidden;
+      background:
+        radial-gradient(ellipse at 50% 40%, #193d3a, transparent 60%),
+        #061514;
+      color: #e4eeea;
+      font-family: system-ui, sans-serif;
+    }
+
+    main {
+      width: min(100%, 650px);
+      text-align: center;
+    }
+
+    svg {
+      display: block;
+      width: 100%;
+      height: min(78svh, 700px);
+      overflow: visible;
+    }
+
+    .draw {
+      fill: none;
+      stroke-linecap: round;
+      stroke-linejoin: round;
+      stroke-dasharray: 1;
+      stroke-dashoffset: 1;
+      animation: draw 1.8s ease forwards;
+    }
+
+    .root {
+      stroke: #bba383;
+      stroke-width: 3;
+    }
+
+    .stem {
+      stroke: url(#stemColor);
+      stroke-width: 9;
+      animation-delay: 1.5s;
+      animation-duration: 2s;
+    }
+
+    .leaf {
+      transform-box: view-box;
+      transform-origin: 300px 414px;
+      transform: scale(0);
+      animation: growLeaf 1.5s cubic-bezier(.2,.8,.2,1) forwards;
+    }
+
+    .leaf.left { animation-delay: 3.1s; }
+    .leaf.right { animation-delay: 3.6s; }
+
+    .petal {
+      transform-box: view-box;
+      transform-origin: 300px 280px;
+      opacity: 0;
+      animation: bloom 2.2s cubic-bezier(.2,.7,.2,1) forwards;
+      filter: drop-shadow(0 0 9px #ff83b333);
+    }
+
+    .p1 { --angle: -70deg; animation-delay: 4.4s; }
+    .p2 { --angle:  70deg; animation-delay: 4.7s; }
+    .p3 { --angle: -42deg; animation-delay: 5s; }
+    .p4 { --angle:  42deg; animation-delay: 5.3s; }
+    .p5 { --angle: -14deg; animation-delay: 5.6s; }
+    .p6 { --angle:  14deg; animation-delay: 5.9s; }
+
+    .heart {
+      opacity: 0;
+      animation: appear 1.5s 7s forwards;
+    }
+
+    .halo {
+      opacity: 0;
+      animation: appear 3s 5s forwards;
+    }
+
+    .water {
+      fill: none;
+      stroke: #8bcfc0;
+      stroke-width: 1;
+      opacity: 0;
+      animation: appear 2s 2s forwards;
+    }
+
+    button {
+      padding: 11px 22px;
+      border: 1px solid #ffffff30;
+      border-radius: 30px;
+      background: #ffffff08;
+      color: inherit;
+      font: inherit;
+      cursor: pointer;
+      transition: background .2s;
+    }
+
+    button:hover { background: #ffffff18; }
+    button:focus-visible { outline: 2px solid #f5b4cf; }
+
+    @keyframes draw {
+      to { stroke-dashoffset: 0; }
+    }
+
+    @keyframes growLeaf {
+      from { transform: scale(0) rotate(-12deg); }
+      to { transform: scale(1) rotate(0deg); }
+    }
+
+    @keyframes bloom {
+      from {
+        opacity: 0;
+        transform: rotate(0deg) scale(.08, .25);
+      }
+      20% { opacity: 1; }
+      to {
+        opacity: 1;
+        transform: rotate(var(--angle)) scale(1);
+      }
+    }
+
+    @keyframes appear {
+      to { opacity: 1; }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after {
+        animation-duration: .01ms !important;
+        animation-delay: 0ms !important;
+      }
+    }
+  </style>
+</head>
+
+<body>
+  <main>
+    <div id="scene">
+      <svg viewBox="0 0 600 620"
+           role="img"
+           aria-labelledby="flowerTitle flowerDescription">
+        <title id="flowerTitle">Lotusun uyanışı</title>
+        <desc id="flowerDescription">
+          Önce kökleri, sonra gövdesi ve yeşil yaprakları büyüyen,
+          altı pembe taç yaprağı sırayla açılan lotus.
+        </desc>
+
+        <defs>
+          <linearGradient id="petalColor" x1="0" y1="1" x2=".8" y2="0">
+            <stop offset="0%" stop-color="#9e315f"/>
+            <stop offset="45%" stop-color="#ef81ad"/>
+            <stop offset="100%" stop-color="#ffe0ee"/>
+          </linearGradient>
+
+          <linearGradient id="leafColor" x1="0" y1="1" x2="1" y2="0">
+            <stop stop-color="#155b45"/>
+            <stop offset="100%" stop-color="#78c58b"/>
+          </linearGradient>
+
+          <linearGradient id="stemColor" x1="0" y1="1" x2="0" y2="0">
+            <stop stop-color="#285640"/>
+            <stop offset="100%" stop-color="#81bd80"/>
+          </linearGradient>
+
+          <radialGradient id="glow">
+            <stop stop-color="#ff9bc4" stop-opacity=".18"/>
+            <stop offset="100%" stop-color="#ff9bc4" stop-opacity="0"/>
+          </radialGradient>
+
+          <path id="petalShape"
+                d="M300 280
+                   C248 248 246 176 300 102
+                   C354 176 352 248 300 280Z"/>
+
+          <path id="petalVein"
+                d="M300 268 Q288 192 300 124"
+                fill="none"
+                stroke="#fff0f6"
+                stroke-opacity=".28"
+                stroke-width="1.3"/>
+        </defs>
+
+        <circle class="halo" cx="300" cy="235" r="210" fill="url(#glow)"/>
+
+        <!-- Kökler: gövdenin altından dışarı doğru büyür. -->
+        <g>
+          <path class="draw root" pathLength="1"
+                d="M300 500 Q275 530 239 551 L219 577"/>
+          <path class="draw root" pathLength="1"
+                style="animation-delay:.2s"
+                d="M300 500 Q326 531 361 547 L384 575"/>
+          <path class="draw root" pathLength="1"
+                style="animation-delay:.35s"
+                d="M300 500 Q287 546 299 589"/>
+          <path class="draw root" pathLength="1"
+                style="animation-delay:.6s"
+                d="M275 530 L251 528 L228 540"/>
+          <path class="draw root" pathLength="1"
+                style="animation-delay:.7s"
+                d="M335 535 L359 527 L380 539"/>
+          <path class="draw root" pathLength="1"
+                style="animation-delay:.9s"
+                d="M294 555 L319 570 L331 589"/>
+        </g>
+
+        <!-- Su yüzeyi -->
+        <g class="water">
+          <ellipse cx="300" cy="500" rx="150" ry="17"/>
+          <ellipse cx="300" cy="500" rx="205" ry="27" opacity=".3"/>
+        </g>
+
+        <!-- Gövde aşağıdan yukarıya çizilir. -->
+        <path class="draw stem" pathLength="1"
+              d="M300 500 C280 440 321 366 300 278"/>
+
+        <!-- Yeşil yapraklar -->
+        <g class="leaf left">
+          <path fill="url(#leafColor)"
+                d="M300 414
+                   C239 421 180 385 164 334
+                   C224 326 285 351 300 414Z"/>
+          <path d="M300 414 Q230 366 180 344"
+                fill="none" stroke="#b2df9c"
+                stroke-width="1.5" opacity=".5"/>
+        </g>
+
+        <g class="leaf right">
+          <path fill="url(#leafColor)"
+                d="M300 414
+                   C366 407 411 366 426 320
+                   C364 326 310 357 300 414Z"/>
+          <path d="M300 414 Q360 365 412 331"
+                fill="none" stroke="#b2df9c"
+                stroke-width="1.5" opacity=".5"/>
+        </g>
+
+        <!-- Tam altı taç yaprak -->
+        <g fill="url(#petalColor)" stroke="#ffd4e5" stroke-width=".8">
+          <g class="petal p1">
+            <use href="#petalShape"/>
+            <use href="#petalVein"/>
+          </g>
+          <g class="petal p2">
+            <use href="#petalShape"/>
+            <use href="#petalVein"/>
+          </g>
+          <g class="petal p3">
+            <use href="#petalShape"/>
+            <use href="#petalVein"/>
+          </g>
+          <g class="petal p4">
+            <use href="#petalShape"/>
+            <use href="#petalVein"/>
+          </g>
+          <g class="petal p5">
+            <use href="#petalShape"/>
+            <use href="#petalVein"/>
+          </g>
+          <g class="petal p6">
+            <use href="#petalShape"/>
+            <use href="#petalVein"/>
+          </g>
+        </g>
+
+        <!-- Çiçeğin altın renkli merkezi -->
+        <g class="heart">
+          <ellipse cx="300" cy="275" rx="23" ry="10" fill="#e8b750"/>
+          <g fill="#fff0a9">
+            <circle cx="288" cy="273" r="2"/>
+            <circle cx="299" cy="270" r="2"/>
+            <circle cx="311" cy="273" r="2"/>
+            <circle cx="295" cy="279" r="2"/>
+            <circle cx="306" cy="279" r="2"/>
+          </g>
+        </g>
+      </svg>
+    </div>
+
+    <button id="replay" type="button">Yeniden açtır ↻</button>
+  </main>
+
+  <script>
+    const scene = document.getElementById("scene");
+    const originalFlower = scene.innerHTML;
+
+    document.getElementById("replay").addEventListener("click", () => {
+      scene.innerHTML = "";
+      requestAnimationFrame(() => {
+        scene.innerHTML = originalFlower;
+      });
+    });
+  </script>
+</body>
+</html>
