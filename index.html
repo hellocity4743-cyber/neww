@@ -1,306 +1,394 @@
 <!DOCTYPE html>
 <html lang="tr">
 <head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Lotusun Uyanışı</title>
-
-  <style>
-    * { box-sizing: border-box; }
-
-    body {
-      margin: 0;
-      min-height: 100svh;
-      display: grid;
-      place-items: center;
-      overflow: hidden;
-      background:
-        radial-gradient(ellipse at 50% 40%, #193d3a, transparent 60%),
-        #061514;
-      color: #e4eeea;
-      font-family: system-ui, sans-serif;
-    }
-
-    main {
-      width: min(100%, 650px);
-      text-align: center;
-    }
-
-    svg {
-      display: block;
-      width: 100%;
-      height: min(78svh, 700px);
-      overflow: visible;
-    }
-
-    .draw {
-      fill: none;
-      stroke-linecap: round;
-      stroke-linejoin: round;
-      stroke-dasharray: 1;
-      stroke-dashoffset: 1;
-      animation: draw 1.8s ease forwards;
-    }
-
-    .root {
-      stroke: #bba383;
-      stroke-width: 3;
-    }
-
-    .stem {
-      stroke: url(#stemColor);
-      stroke-width: 9;
-      animation-delay: 1.5s;
-      animation-duration: 2s;
-    }
-
-    .leaf {
-      transform-box: view-box;
-      transform-origin: 300px 414px;
-      transform: scale(0);
-      animation: growLeaf 1.5s cubic-bezier(.2,.8,.2,1) forwards;
-    }
-
-    .leaf.left { animation-delay: 3.1s; }
-    .leaf.right { animation-delay: 3.6s; }
-
-    .petal {
-      transform-box: view-box;
-      transform-origin: 300px 280px;
-      opacity: 0;
-      animation: bloom 2.2s cubic-bezier(.2,.7,.2,1) forwards;
-      filter: drop-shadow(0 0 9px #ff83b333);
-    }
-
-    .p1 { --angle: -70deg; animation-delay: 4.4s; }
-    .p2 { --angle:  70deg; animation-delay: 4.7s; }
-    .p3 { --angle: -42deg; animation-delay: 5s; }
-    .p4 { --angle:  42deg; animation-delay: 5.3s; }
-    .p5 { --angle: -14deg; animation-delay: 5.6s; }
-    .p6 { --angle:  14deg; animation-delay: 5.9s; }
-
-    .heart {
-      opacity: 0;
-      animation: appear 1.5s 7s forwards;
-    }
-
-    .halo {
-      opacity: 0;
-      animation: appear 3s 5s forwards;
-    }
-
-    .water {
-      fill: none;
-      stroke: #8bcfc0;
-      stroke-width: 1;
-      opacity: 0;
-      animation: appear 2s 2s forwards;
-    }
-
-    button {
-      padding: 11px 22px;
-      border: 1px solid #ffffff30;
-      border-radius: 30px;
-      background: #ffffff08;
-      color: inherit;
-      font: inherit;
-      cursor: pointer;
-      transition: background .2s;
-    }
-
-    button:hover { background: #ffffff18; }
-    button:focus-visible { outline: 2px solid #f5b4cf; }
-
-    @keyframes draw {
-      to { stroke-dashoffset: 0; }
-    }
-
-    @keyframes growLeaf {
-      from { transform: scale(0) rotate(-12deg); }
-      to { transform: scale(1) rotate(0deg); }
-    }
-
-    @keyframes bloom {
-      from {
-        opacity: 0;
-        transform: rotate(0deg) scale(.08, .25);
-      }
-      20% { opacity: 1; }
-      to {
-        opacity: 1;
-        transform: rotate(var(--angle)) scale(1);
-      }
-    }
-
-    @keyframes appear {
-      to { opacity: 1; }
-    }
-
-    @media (prefers-reduced-motion: reduce) {
-      *, *::before, *::after {
-        animation-duration: .01ms !important;
-        animation-delay: 0ms !important;
-      }
-    }
-  </style>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Lotusun Uyanışı</title>
+<style>
+  * { box-sizing: border-box; }
+  body {
+    margin: 0;
+    overflow: hidden;
+    background: #040e12;
+    color: #f6e5eb;
+    font-family: Georgia, serif;
+  }
+  canvas {
+    display: block;
+    width: 100vw;
+    height: 100svh;
+  }
+  .controls {
+    position: fixed;
+    bottom: 24px;
+    left: 0;
+    width: 100%;
+    text-align: center;
+  }
+  button {
+    color: #fbe3ec;
+    background: #15262bd9;
+    border: 1px solid #c98ba655;
+    border-radius: 30px;
+    padding: 12px 22px;
+    margin: 4px;
+    cursor: pointer;
+    font: 14px system-ui, sans-serif;
+  }
+  button:hover { background: #314048; }
+  button:focus-visible { outline: 2px solid #ffc3db; }
+  .title {
+    position: fixed;
+    top: 26px;
+    width: 100%;
+    text-align: center;
+    pointer-events: none;
+    font-size: 12px;
+    letter-spacing: 6px;
+    opacity: .6;
+  }
+</style>
 </head>
-
 <body>
-  <main>
-    <div id="scene">
-      <svg viewBox="0 0 600 620"
-           role="img"
-           aria-labelledby="flowerTitle flowerDescription">
-        <title id="flowerTitle">Lotusun uyanışı</title>
-        <desc id="flowerDescription">
-          Önce kökleri, sonra gövdesi ve yeşil yaprakları büyüyen,
-          altı pembe taç yaprağı sırayla açılan lotus.
-        </desc>
+<div class="title">LOTUSUN UYANIŞI</div>
+<canvas id="canvas" aria-label="Köklerinden büyüyerek açılan ve
+ışıklı parçacıklar döken lotus animasyonu" role="img"></canvas>
 
-        <defs>
-          <linearGradient id="petalColor" x1="0" y1="1" x2=".8" y2="0">
-            <stop offset="0%" stop-color="#9e315f"/>
-            <stop offset="45%" stop-color="#ef81ad"/>
-            <stop offset="100%" stop-color="#ffe0ee"/>
-          </linearGradient>
+<div class="controls">
+  <button id="replay">Yeniden büyüt</button>
+  <button id="pause">Duraklat</button>
+</div>
 
-          <linearGradient id="leafColor" x1="0" y1="1" x2="1" y2="0">
-            <stop stop-color="#155b45"/>
-            <stop offset="100%" stop-color="#78c58b"/>
-          </linearGradient>
+<script>
+const canvas = document.getElementById("canvas");
+const ctx = canvas.getContext("2d");
 
-          <linearGradient id="stemColor" x1="0" y1="1" x2="0" y2="0">
-            <stop stop-color="#285640"/>
-            <stop offset="100%" stop-color="#81bd80"/>
-          </linearGradient>
+let width, height, ratio;
+let elapsed = 0;
+let previous = null;
+let paused = false;
+let particles = [];
+let spawn = 0;
 
-          <radialGradient id="glow">
-            <stop stop-color="#ff9bc4" stop-opacity=".18"/>
-            <stop offset="100%" stop-color="#ff9bc4" stop-opacity="0"/>
-          </radialGradient>
+const clamp = v => Math.max(0, Math.min(1, v));
+const ease = v => {
+  v = clamp(v);
+  return v * v * (3 - 2 * v);
+};
+const progress = (time, start, duration) =>
+  ease((time - start) / duration);
 
-          <path id="petalShape"
-                d="M300 280
-                   C248 248 246 176 300 102
-                   C354 176 352 248 300 280Z"/>
+function resize() {
+  width = window.innerWidth;
+  height = window.innerHeight;
+  ratio = Math.min(window.devicePixelRatio || 1, 2);
+  canvas.width = Math.round(width * ratio);
+  canvas.height = Math.round(height * ratio);
+}
+window.addEventListener("resize", resize);
+resize();
 
-          <path id="petalVein"
-                d="M300 268 Q288 192 300 124"
-                fill="none"
-                stroke="#fff0f6"
-                stroke-opacity=".28"
-                stroke-width="1.3"/>
-        </defs>
+function strokeCurve(points, amount, color, lineWidth) {
+  if (amount <= 0) return;
+  ctx.beginPath();
+  ctx.moveTo(points[0], points[1]);
 
-        <circle class="halo" cx="300" cy="235" r="210" fill="url(#glow)"/>
+  // Çizgiyi başlangıçtan itibaren adım adım büyüt.
+  const steps = Math.max(1, Math.ceil(70 * amount));
+  for (let i = 1; i <= steps; i++) {
+    const t = amount * i / steps;
+    const u = 1 - t;
+    const x = u*u*u*points[0] +
+      3*u*u*t*points[2] +
+      3*u*t*t*points[4] + t*t*t*points[6];
+    const y = u*u*u*points[1] +
+      3*u*u*t*points[3] +
+      3*u*t*t*points[5] + t*t*t*points[7];
+    ctx.lineTo(x, y);
+  }
+  ctx.strokeStyle = color;
+  ctx.lineWidth = lineWidth;
+  ctx.lineCap = "round";
+  ctx.stroke();
+}
 
-        <!-- Kökler: gövdenin altından dışarı doğru büyür. -->
-        <g>
-          <path class="draw root" pathLength="1"
-                d="M300 500 Q275 530 239 551 L219 577"/>
-          <path class="draw root" pathLength="1"
-                style="animation-delay:.2s"
-                d="M300 500 Q326 531 361 547 L384 575"/>
-          <path class="draw root" pathLength="1"
-                style="animation-delay:.35s"
-                d="M300 500 Q287 546 299 589"/>
-          <path class="draw root" pathLength="1"
-                style="animation-delay:.6s"
-                d="M275 530 L251 528 L228 540"/>
-          <path class="draw root" pathLength="1"
-                style="animation-delay:.7s"
-                d="M335 535 L359 527 L380 539"/>
-          <path class="draw root" pathLength="1"
-                style="animation-delay:.9s"
-                d="M294 555 L319 570 L331 589"/>
-        </g>
+function leaf(side, amount, time) {
+  if (!amount) return;
+  ctx.save();
+  ctx.translate(0, 408);
+  ctx.rotate(side * Math.sin(time * .65) * .025);
+  ctx.scale(side * amount, amount);
 
-        <!-- Su yüzeyi -->
-        <g class="water">
-          <ellipse cx="300" cy="500" rx="150" ry="17"/>
-          <ellipse cx="300" cy="500" rx="205" ry="27" opacity=".3"/>
-        </g>
+  const gradient = ctx.createLinearGradient(0, 0, 120, -70);
+  gradient.addColorStop(0, "#123f32");
+  gradient.addColorStop(.5, "#36845b");
+  gradient.addColorStop(.78, "#6aa06a");
+  gradient.addColorStop(1, "#244e3e");
 
-        <!-- Gövde aşağıdan yukarıya çizilir. -->
-        <path class="draw stem" pathLength="1"
-              d="M300 500 C280 440 321 366 300 278"/>
+  ctx.beginPath();
+  ctx.moveTo(0, 0);
+  ctx.bezierCurveTo(35, -65, 106, -90, 155, -73);
+  ctx.bezierCurveTo(123, -8, 51, 23, 0, 0);
+  ctx.fillStyle = gradient;
+  ctx.fill();
 
-        <!-- Yeşil yapraklar -->
-        <g class="leaf left">
-          <path fill="url(#leafColor)"
-                d="M300 414
-                   C239 421 180 385 164 334
-                   C224 326 285 351 300 414Z"/>
-          <path d="M300 414 Q230 366 180 344"
-                fill="none" stroke="#b2df9c"
-                stroke-width="1.5" opacity=".5"/>
-        </g>
+  ctx.strokeStyle = "#b7d69855";
+  ctx.lineWidth = 1.2;
+  ctx.beginPath();
+  ctx.moveTo(0, 0);
+  ctx.quadraticCurveTo(81, -47, 147, -70);
+  ctx.stroke();
 
-        <g class="leaf right">
-          <path fill="url(#leafColor)"
-                d="M300 414
-                   C366 407 411 366 426 320
-                   C364 326 310 357 300 414Z"/>
-          <path d="M300 414 Q360 365 412 331"
-                fill="none" stroke="#b2df9c"
-                stroke-width="1.5" opacity=".5"/>
-        </g>
+  for (let i = 1; i < 7; i++) {
+    const x = i * 19;
+    const y = -x * .46;
+    ctx.beginPath();
+    ctx.moveTo(x, y);
+    ctx.quadraticCurveTo(x + 3, y - 15, x + 10, y - 24);
+    ctx.moveTo(x, y);
+    ctx.quadraticCurveTo(x + 15, y + 10, x + 25, y + 9);
+    ctx.strokeStyle = "#b0d28a28";
+    ctx.stroke();
+  }
+  ctx.restore();
+}
 
-        <!-- Tam altı taç yaprak -->
-        <g fill="url(#petalColor)" stroke="#ffd4e5" stroke-width=".8">
-          <g class="petal p1">
-            <use href="#petalShape"/>
-            <use href="#petalVein"/>
-          </g>
-          <g class="petal p2">
-            <use href="#petalShape"/>
-            <use href="#petalVein"/>
-          </g>
-          <g class="petal p3">
-            <use href="#petalShape"/>
-            <use href="#petalVein"/>
-          </g>
-          <g class="petal p4">
-            <use href="#petalShape"/>
-            <use href="#petalVein"/>
-          </g>
-          <g class="petal p5">
-            <use href="#petalShape"/>
-            <use href="#petalVein"/>
-          </g>
-          <g class="petal p6">
-            <use href="#petalShape"/>
-            <use href="#petalVein"/>
-          </g>
-        </g>
+function petal(angle, length, petalWidth, open, shade) {
+  ctx.save();
+  ctx.rotate(angle * open);
+  ctx.scale(.15 + .85 * open, .38 + .62 * open);
 
-        <!-- Çiçeğin altın renkli merkezi -->
-        <g class="heart">
-          <ellipse cx="300" cy="275" rx="23" ry="10" fill="#e8b750"/>
-          <g fill="#fff0a9">
-            <circle cx="288" cy="273" r="2"/>
-            <circle cx="299" cy="270" r="2"/>
-            <circle cx="311" cy="273" r="2"/>
-            <circle cx="295" cy="279" r="2"/>
-            <circle cx="306" cy="279" r="2"/>
-          </g>
-        </g>
-      </svg>
-    </div>
+  const g = ctx.createLinearGradient(-petalWidth, 0, petalWidth, -length);
+  g.addColorStop(0, "#6b2449");
+  g.addColorStop(.3, shade);
+  g.addColorStop(.67, "#f1a0bd");
+  g.addColorStop(.9, "#ffdae5");
+  g.addColorStop(1, "#fff2ee");
 
-    <button id="replay" type="button">Yeniden açtır ↻</button>
-  </main>
+  ctx.beginPath();
+  ctx.moveTo(0, 5);
+  ctx.bezierCurveTo(
+    -petalWidth, -length * .22,
+    -petalWidth * .9, -length * .67,
+    0, -length
+  );
+  ctx.bezierCurveTo(
+    petalWidth * .72, -length * .73,
+    petalWidth, -length * .23,
+    0, 5
+  );
+  ctx.fillStyle = g;
+  ctx.shadowColor = "#250b2599";
+  ctx.shadowBlur = 9;
+  ctx.fill();
+  ctx.shadowBlur = 0;
+  ctx.strokeStyle = "#ffe3ed66";
+  ctx.lineWidth = .7;
+  ctx.stroke();
 
-  <script>
-    const scene = document.getElementById("scene");
-    const originalFlower = scene.innerHTML;
+  // İnce damarlar, taç yaprağa hacim verir.
+  for (let i = -2; i <= 2; i++) {
+    ctx.beginPath();
+    ctx.moveTo(0, -2);
+    ctx.bezierCurveTo(
+      i * 9, -length * .3,
+      i * 12, -length * .65,
+      0, -length + 7
+    );
+    ctx.strokeStyle = i === 0 ? "#fff1f34d" : "#85264e22";
+    ctx.lineWidth = .8;
+    ctx.stroke();
+  }
+  ctx.restore();
+}
 
-    document.getElementById("replay").addEventListener("click", () => {
-      scene.innerHTML = "";
-      requestAnimationFrame(() => {
-        scene.innerHTML = originalFlower;
+function flower(time) {
+  const visible = progress(time, 5.1, 1);
+  if (!visible) return;
+  ctx.save();
+  ctx.translate(Math.sin(time * .7) * 3, 280);
+  ctx.scale(visible, visible);
+
+  // Arkadan öne çizilen üç katman.
+  const layers = [
+    { count: 7, spread: 1.4, length: 157, width: 47,
+      start: 5.6, color: "#b94b7c" },
+    { count: 6, spread: 1.08, length: 151, width: 44,
+      start: 6.4, color: "#d86a98" },
+    { count: 5, spread: .63, length: 140, width: 38,
+      start: 7.2, color: "#e389aa" }
+  ];
+
+  for (const layer of layers) {
+    for (let i = 0; i < layer.count; i++) {
+      const fraction = i / (layer.count - 1);
+      const angle = (fraction * 2 - 1) * layer.spread;
+      const open = progress(time, layer.start + i * .09, 2.8);
+      petal(angle, layer.length, layer.width, open, layer.color);
+    }
+  }
+
+  const center = progress(time, 9.1, 1.2);
+  ctx.globalAlpha = center;
+  ctx.fillStyle = "#d8a346";
+  ctx.beginPath();
+  ctx.ellipse(0, -1, 23, 8, 0, 0, Math.PI * 2);
+  ctx.fill();
+
+  for (let i = 0; i < 23; i++) {
+    const a = i * 2.39996;
+    const radius = Math.sqrt(i / 23) * 20;
+    const x = Math.cos(a) * radius;
+    const y = Math.sin(a) * radius * .3 - 5;
+    ctx.strokeStyle = "#edc96a";
+    ctx.lineWidth = 1.2;
+    ctx.beginPath();
+    ctx.moveTo(x, 0);
+    ctx.lineTo(x, y - 8);
+    ctx.stroke();
+    ctx.fillStyle = "#fff0aa";
+    ctx.beginPath();
+    ctx.arc(x, y - 8, 1.6, 0, Math.PI * 2);
+    ctx.fill();
+  }
+  ctx.restore();
+}
+
+function updateParticles(dt, time) {
+  if (time > 9) {
+    spawn += dt * 24;
+    while (spawn >= 1) {
+      spawn--;
+      particles.push({
+        x: (Math.random() - .5) * 90,
+        y: 265 - Math.random() * 25,
+        vx: (Math.random() - .5) * 33,
+        vy: -8 - Math.random() * 19,
+        age: 0,
+        life: 4 + Math.random() * 3,
+        size: .9 + Math.random() * 2.3,
+        phase: Math.random() * Math.PI * 2
       });
-    });
-  </script>
+    }
+  }
+
+  particles = particles.filter(p => p.age < p.life);
+  for (const p of particles) {
+    p.age += dt;
+    p.vy += dt * 15;
+    p.x += (p.vx + Math.sin(time * 2 + p.phase) * 11) * dt;
+    p.y += p.vy * dt;
+
+    const fade = Math.sin(Math.PI * clamp(p.age / p.life));
+    ctx.globalAlpha = fade * .85;
+    ctx.fillStyle = "#ffd5a4";
+    ctx.shadowColor = "#ffb67d";
+    ctx.shadowBlur = 9;
+    ctx.beginPath();
+    ctx.ellipse(
+      p.x, p.y, p.size, p.size * .55,
+      time + p.phase, 0, Math.PI * 2
+    );
+    ctx.fill();
+  }
+  ctx.globalAlpha = 1;
+  ctx.shadowBlur = 0;
+}
+
+function render(time, dt) {
+  ctx.setTransform(ratio, 0, 0, ratio, 0, 0);
+  ctx.clearRect(0, 0, width, height);
+
+  const bg = ctx.createRadialGradient(
+    width / 2, height * .4, 0,
+    width / 2, height * .4, Math.max(width, height) * .75
+  );
+  bg.addColorStop(0, "#173238");
+  bg.addColorStop(.5, "#091b22");
+  bg.addColorStop(1, "#030a10");
+  ctx.fillStyle = bg;
+  ctx.fillRect(0, 0, width, height);
+
+  const scale = Math.min(width / 560, height / 750, 1.35);
+  ctx.save();
+  ctx.translate(width / 2, (height - 640 * scale) / 2);
+  ctx.scale(scale, scale);
+
+  const glow = ctx.createRadialGradient(0, 240, 5, 0, 240, 245);
+  glow.addColorStop(0, "#f991b21c");
+  glow.addColorStop(1, "#f991b200");
+  ctx.fillStyle = glow;
+  ctx.fillRect(-250, 0, 500, 500);
+
+  // Su halkaları.
+  for (let i = 0; i < 5; i++) {
+    ctx.beginPath();
+    ctx.ellipse(
+      0, 500, 65 + i * 38 + Math.sin(time + i) * 5,
+      7 + i * 5, 0, 0, Math.PI * 2
+    );
+    ctx.strokeStyle = `rgba(133,195,186,${.16 - i * .025})`;
+    ctx.lineWidth = .8;
+    ctx.stroke();
+  }
+
+  // Kökler.
+  for (let i = 0; i < 9; i++) {
+    const direction = (i - 4) / 4;
+    const growth = progress(time, .3 + Math.abs(direction) * .4, 2);
+    strokeCurve(
+      [0,500, direction*20,525,
+       direction*82,540, direction*118,579 + (i%3)*9],
+      growth, "#b49b7b", 2.4 - Math.abs(direction) * .8
+    );
+    strokeCurve(
+      [direction*57,542, direction*73,553,
+       direction*66,576, direction*83,593],
+      progress(time, 1.3 + Math.abs(direction) * .3, 1.2),
+      "#8c7a62", 1
+    );
+  }
+
+  // Gövde ve ince ışık alan kenarı.
+  const stem = progress(time, 2, 2.8);
+  strokeCurve([0,500,-18,431,18,356,0,278],
+    stem, "#32694d", 8);
+  strokeCurve([-2,500,-20,431,16,356,-2,278],
+    stem, "#8eb98088", 2);
+
+  leaf(-1, progress(time, 3.7, 1.7), time);
+  leaf(1, progress(time, 4.3, 1.7), time);
+  flower(time);
+  updateParticles(dt, time);
+  ctx.restore();
+}
+
+function frame(now) {
+  if (previous === null) previous = now;
+  const dt = Math.min((now - previous) / 1000, .05);
+  previous = now;
+
+  if (!paused) {
+    elapsed += dt;
+    render(elapsed, dt);
+  }
+  requestAnimationFrame(frame);
+}
+
+document.getElementById("replay").addEventListener("click", () => {
+  elapsed = 0;
+  particles = [];
+  spawn = 0;
+  paused = false;
+  document.getElementById("pause").textContent = "Duraklat";
+});
+
+document.getElementById("pause").addEventListener("click", event => {
+  paused = !paused;
+  event.currentTarget.textContent = paused ? "Devam et" : "Duraklat";
+});
+
+requestAnimationFrame(frame);
+</script>
 </body>
 </html>
